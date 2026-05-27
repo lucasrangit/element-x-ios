@@ -1,0 +1,63 @@
+# Build iOS app for simulator - cloud build with downloadable artifact
+name: Build Simulator
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 60
+
+    steps:
+      - uses: nschloe/action-cached-lfs-checkout@385a8ecc719e50b8c71af6ab01a624b486b7c3bc # v1.2.5
+        with:
+          persist-credentials: false
+
+      - name: Setup environment
+        run: |
+          unset HOMEBREW_NO_INSTALL_FROM_API
+          export HOMEBREW_NO_INSTALLED_DEPENDENTS_CHECK=1
+          brew install xcodegen sourcery
+
+      - name: Generate project
+        run: xcodegen
+
+      - name: Build for Simulator
+        run: |
+          xcodebuild build \
+            -scheme ElementX \
+            -configuration Debug \
+            -sdk iphonesimulator \
+            -derivedDataPath build \
+            -skipPackagePluginValidation
+
+      - name: Prepare app for download
+        run: |
+          mkdir -p simulator-build
+          cp -r build/Build/Products/Debug-iphonesimulator/ElementX.app simulator-build/
+          cd simulator-build
+          zip -r ElementX-simulator.zip ElementX.app
+
+      - name: Upload simulator app artifact
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: ElementX-simulator
+          path: simulator-build/ElementX-simulator.zip
+          retention-days: 7
+
+      - name: Archive build logs on failure
+        if: failure()
+        run: |
+          zip -r build-logs.zip build/Logs 2>/dev/null || true
+
+      - name: Upload build logs
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: failure()
+        with:
+          name: build-logs
+          path: build-logs.zip
+          retention-days: 3
+
