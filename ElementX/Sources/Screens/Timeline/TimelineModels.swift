@@ -222,6 +222,7 @@ enum TimelineAlertInfoType: Hashable {
     case encryptionForwarder(String)
     case inviteAgain
     case unableToInvite
+    case translation(String)
     case unknown
 }
 

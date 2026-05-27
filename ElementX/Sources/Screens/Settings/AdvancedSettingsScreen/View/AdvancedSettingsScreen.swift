@@ -45,6 +45,7 @@ struct AdvancedSettingsScreen: View {
             moderationAndSafetySection
             timelineMediaSection
             liveLocationSection
+            translationSection
         }
         .compoundList()
         .navigationTitle(L10n.commonAdvancedSettings)
@@ -93,6 +94,26 @@ struct AdvancedSettingsScreen: View {
         }
     }
     
+    @ViewBuilder
+    private var translationSection: some View {
+        let binding = Binding(get: {
+            context.libreTranslateURL?.absoluteString ?? ""
+        }, set: { newValue in
+            context.libreTranslateURL = URL(string: newValue)
+        })
+
+        Section {
+            ListRow(label: .plain(title: L10n.actionTranslate),
+                    kind: .textField(text: binding, axis: .horizontal))
+        } header: {
+            Text(L10n.actionTranslate)
+                .compoundListSectionHeader()
+        } footer: {
+            Text("Self hosted LibreTranslate URL")
+                .compoundListSectionFooter()
+        }
+    }
+
     @ViewBuilder
     private var liveLocationSection: some View {
         let binding = Binding(get: {
