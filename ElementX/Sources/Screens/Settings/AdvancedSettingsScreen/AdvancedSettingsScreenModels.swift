@@ -61,6 +61,7 @@ protocol AdvancedSettingsProtocol: AnyObject {
     var sharePresence: Bool { get set }
     var optimizeMediaUploads: Bool { get set }
     var liveLocationMinimumDistanceUpdate: Int { get set }
+    var libreTranslateURL: URL? { get set }
 }
 
 extension AppSettings: AdvancedSettingsProtocol { }
