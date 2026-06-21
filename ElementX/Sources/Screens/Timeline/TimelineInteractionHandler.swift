@@ -17,6 +17,7 @@ enum TimelineInteractionHandlerAction {
     case displayMessageForwarding(itemID: TimelineItemIdentifier)
     case displayMediaUploadPreviewScreen(mediaURLs: [URL])
     case displayEditPollForm(eventID: String, poll: Poll)
+    case displayAlert(TimelineAlertInfoType)
     
     case showActionMenu(TimelineItemActionMenuInfo)
     case showDebugInfo(TimelineItemDebugInfo)
@@ -201,7 +202,24 @@ class TimelineInteractionHandler {
             break // Handled inline in the media preview screen.
         case .translate:
             guard let messageTimelineItem = timelineItem as? EventBasedMessageTimelineItemProtocol else { return }
-            actionsSubject.send(.showTranslation(text: messageTimelineItem.body))
+            if let translateURL = appSettings.libreTranslateURL {
+                Task {
+                    let indicatorId = UUID().uuidString
+                    userIndicatorController.submitIndicator(UserIndicator(id: indicatorId, type: .toast(progress: .indeterminate), title: L10n.actionTranslate, persistent: true))
+                    do {
+                        let translationService = LibreTranslateService(baseURL: translateURL)
+                        let targetLanguage = Locale.current.language.languageCode?.identifier ?? "en"
+                        let translation = try await translationService.translate(messageTimelineItem.body, to: targetLanguage)
+                        userIndicatorController.retractIndicatorWithId(indicatorId)
+                        actionsSubject.send(.displayAlert(.translation(translation)))
+                    } catch {
+                        userIndicatorController.retractIndicatorWithId(indicatorId)
+                        actionsSubject.send(.displayErrorToast(L10n.commonError))
+                    }
+                }
+            } else {
+                actionsSubject.send(.showTranslation(text: messageTimelineItem.body))
+            }
         }
         
         if action.switchToDefaultComposer {

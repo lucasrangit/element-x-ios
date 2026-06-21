@@ -516,6 +516,8 @@ class TimelineViewModel: TimelineViewModelType, TimelineViewModelProtocol {
                     Task { await self.forwardMessage(itemID: itemID) }
                 case .displayEditPollForm(let eventID, let poll):
                     actionsSubject.send(.displayEditPollForm(eventID: eventID, poll: poll))
+                case .displayAlert(let type):
+                    self.displayAlert(type)
                 case .displayReportContent(let itemID, let senderID):
                     actionsSubject.send(.displayReportContent(itemID: itemID, senderID: senderID))
                 case .displayMediaUploadPreviewScreen(let mediaURLs):
@@ -1097,6 +1099,10 @@ class TimelineViewModel: TimelineViewModelType, TimelineViewModelProtocol {
             state.bindings.alertInfo = .init(id: .unableToInvite,
                                              title: L10n.commonUnableToInviteTitle,
                                              message: L10n.commonUnableToInviteMessage)
+        case .translation(let translation):
+            state.bindings.alertInfo = .init(id: type,
+                                             title: L10n.actionTranslate,
+                                             message: translation)
         case .unknown:
             state.bindings.alertInfo = .init(id: .unknown, title: L10n.commonError)
         }

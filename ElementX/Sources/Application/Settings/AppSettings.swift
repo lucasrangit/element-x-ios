@@ -61,6 +61,7 @@ final class AppSettings: @unchecked Sendable {
         case traceLogPacks
         case viewSourceEnabled
         case optimizeMediaUploads
+        case libreTranslateURL
         case appAppearance
         case sharePresence
         
@@ -371,6 +372,9 @@ final class AppSettings: @unchecked Sendable {
     var optimizeMediaUploads: Bool
 
     @UserPreference
+    var libreTranslateURL: URL?
+
+    @UserPreference
     var voiceMessagePlaybackSpeed: AudioPlaybackSpeed
 
     /// Whether or not to show a warning on the media caption composer so the user knows
@@ -481,6 +485,7 @@ final class AppSettings: @unchecked Sendable {
         _roomListActivityVisibility = UserPreference(key: .roomListActivityVisibility, defaultValue: .current, storage: store)
         _viewSourceEnabled = UserPreference(key: .viewSourceEnabled, defaultValue: Self.appBuildType == .debug, storage: store)
         _optimizeMediaUploads = UserPreference(key: .optimizeMediaUploads, defaultValue: true, storage: store)
+        _libreTranslateURL = UserPreference(key: .libreTranslateURL, defaultValue: nil, storage: store)
         _voiceMessagePlaybackSpeed = UserPreference(key: .voiceMessagePlaybackSpeed, defaultValue: AudioPlaybackSpeed.default, storage: store)
         _elementCallBaseURLOverride = UserPreference(key: .elementCallBaseURLOverride, defaultValue: nil, storage: store)
         _sharePresence = UserPreference(key: .sharePresence, defaultValue: true, storage: store)
